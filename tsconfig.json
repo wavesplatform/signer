@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "target": "es5",
+    "module": "commonjs",
     "moduleResolution": "node",
     "importHelpers": true,
     "forceConsistentCasingInFileNames": true,
@@ -8,7 +9,6 @@
     "noImplicitThis": true,
     "noImplicitAny": true,
     "strictNullChecks": true,
-    "suppressImplicitAnyIndexErrors": true,
     "noUnusedLocals": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
@@ -18,7 +18,19 @@
       "es5",
       "dom",
       "ESNext"
-    ]
+    ],
+    // Resolve package subpaths to their published declarations.
+    "paths": {
+      "@waves/ts-lib-crypto/libs/base58": [
+        "./node_modules/@waves/ts-lib-crypto/dist/libs/base58.d.ts"
+      ],
+      "@waves/ts-types/src": [
+        "./node_modules/@waves/ts-types/dist/src"
+      ],
+      "@waves/ts-types/src/*": [
+        "./node_modules/@waves/ts-types/dist/src/*"
+      ]
+    }
   },
   "exclude": [
     "node_modules",

@@ -52,7 +52,6 @@ import { ChainApi1stCall } from './types/api';
 import {
     Transaction,
     TRANSACTION_TYPE,
-    TransactionType,
 } from '@waves/ts-types';
 import {
     argsValidators,
@@ -103,10 +102,10 @@ export class Signer {
             throw error;
         }
 
-        const makeNetworkByteError = (e: Error) => {
+        const makeNetworkByteError = (e: unknown) => {
             const error = this._handleError(ERRORS.NETWORK_BYTE, [
                 {
-                    error: e.message,
+                    error: e instanceof Error ? e.message : String(e),
                     node: this._options.NODE_URL,
                 },
             ]);
@@ -283,7 +282,7 @@ export class Signer {
                     isSmart: !!item.issueTransaction.script,
                     sponsorship:
                         item.sponsorBalance != null &&
-                        item.sponsorBalance > Math.pow(10, 8) &&
+                        Number(item.sponsorBalance) > Math.pow(10, 8) &&
                         (item.minSponsoredAssetFee || 0) < item.balance
                             ? item.minSponsoredAssetFee
                             : null,
@@ -335,8 +334,9 @@ export class Signer {
             this._userData = undefined;
 
             this._logger.info('Logged out.');
-        } catch ({ message }) {
-            const error = this._handleError(ERRORS.PROVIDER_INTERNAL, message);
+        } catch (e) {
+            const message = e instanceof Error ? e.message : String(e);
+            const error = this._handleError(ERRORS.PROVIDER_INTERNAL, [message]);
 
             throw error;
         }
@@ -659,19 +659,17 @@ export class Signer {
     private _validate<T extends SignerTx>(
         toSign: T | T[]
     ): { isValid: boolean; errors: string[] } {
-        const signerTxs = Array.isArray(toSign) ? toSign : [toSign];
+        const signerTxs: SignerTx[] = Array.isArray(toSign) ? toSign : [toSign];
 
-        const validateTx = (tx: SignerTx) => argsValidators[tx.type](tx);
-        const knownTxPredicate = (type: TransactionType) =>
-            Object.keys(argsValidators).includes(String(type));
+        const isKnownTx = (
+            tx: SignerTx
+        ): tx is SignerTx & { type: keyof typeof argsValidators } =>
+            Object.prototype.hasOwnProperty.call(argsValidators, tx.type);
 
-        const unknownTxs = signerTxs.filter(
-            ({ type }) => !knownTxPredicate(type)
-        );
-        const knownTxs = signerTxs.filter(({ type }) => knownTxPredicate(type));
-
-        const invalidTxs = knownTxs
-            .map(validateTx)
+        const unknownTxs = signerTxs.filter((tx) => !isKnownTx(tx));
+        const invalidTxs = signerTxs
+            .filter(isKnownTx)
+            .map((tx) => argsValidators[tx.type](tx))
             .filter(({ isValid }) => !isValid);
 
         if (invalidTxs.length === 0 && unknownTxs.length === 0) {

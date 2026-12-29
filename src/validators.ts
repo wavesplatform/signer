@@ -11,7 +11,7 @@ import includes from 'ramda/src/includes';
 import flip from 'ramda/src/flip';
 import always from 'ramda/src/always';
 import tryCatch from 'ramda/src/tryCatch';
-import { base58Decode } from '@waves/ts-lib-crypto';
+import base58 from '@waves/ts-lib-crypto/libs/base58';
 
 const TX_DEFAULTS = {
     MAX_ATTACHMENT: 140,
@@ -129,7 +129,7 @@ export const isValidDataPair = (data: {
 export const isValidData = validatePipe(
     isRequired(true),
     pipe(
-        prop<'key', string>('key'),
+        prop('key'),
         validatePipe(isString, (key: string) => !!key),
     ),
     isValidDataPair,
@@ -137,13 +137,13 @@ export const isValidData = validatePipe(
 
 export const isPublicKey = validatePipe(
     isString,
-    tryCatch((v) => base58Decode(v).length === 32, always(false))
+    tryCatch((v) => base58.decode(v).length === 32, always(false))
 );
 
 export const isValidAssetName = validatePipe(
     isString,
     pipe(
-        prop<'length', number>('length'),
+        prop('length'),
         ifElse(
             lte(ASSETS.NAME_MIN_BYTES),
             gte(ASSETS.NAME_MAX_BYTES),
@@ -154,7 +154,7 @@ export const isValidAssetName = validatePipe(
 
 export const isValidAssetDescription = validatePipe(
     isString,
-    pipe(prop<'length', number>('length'), gte(ASSETS.DESCRIPTION_MAX_BYTES)),
+    pipe(prop('length'), gte(ASSETS.DESCRIPTION_MAX_BYTES)),
 );
 
 export const isAssetId = validatePipe(
@@ -187,8 +187,8 @@ const orderScheme = {
     version: orEq([undefined, 0, 1, 2, 3]),
     assetPair: validatePipe(
         isRequired(true),
-        pipe(prop<string, string | null>('amountAsset'), isAssetId),
-        pipe(prop<string, string | null>('priceAsset'), isAssetId),
+        pipe(prop('amountAsset'), isAssetId),
+        pipe(prop('priceAsset'), isAssetId),
     ),
     price: isNumberLike,
     amount: isNumberLike,

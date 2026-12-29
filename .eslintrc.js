@@ -31,7 +31,6 @@ module.exports = {
     'plugin:@typescript-eslint/recommended',
     'plugin:jest/recommended',
     'plugin:prettier/recommended',
-    'prettier/@typescript-eslint',
   ],
   rules: {
     // http://eslint.org/docs/rules/
@@ -161,8 +160,6 @@ module.exports = {
     // typescript-eslint
     '@typescript-eslint/await-thenable': 'error',
     '@typescript-eslint/consistent-type-definitions': 'off',
-    '@typescript-eslint/indent': 'off',
-    '@typescript-eslint/interface-name-prefix': 'off',
     '@typescript-eslint/member-ordering': 'warn',
     '@typescript-eslint/no-array-constructor': 'error',
     '@typescript-eslint/no-empty-function': 'error',
@@ -194,7 +191,6 @@ module.exports = {
     '@typescript-eslint/require-await': 'off',
     '@typescript-eslint/explicit-function-return-type': 'off',
     // '@typescript-eslint/strict-boolean-expressions': 'error',
-    '@typescript-eslint/type-annotation-spacing': 'error',
 
     // eslint-plugin-react
     'react/forbid-foreign-prop-types': ['warn', { allowInPropTypes: true }],

@@ -1,4 +1,4 @@
-import { writeFile } from 'fs-extra';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'path';
 
 const config = {
@@ -157,4 +157,5 @@ ${generateApiTypes()}
 `
 ).catch((e) => {
     console.error(e);
+    process.exitCode = 1;
 });
