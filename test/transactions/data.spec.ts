@@ -1,11 +1,10 @@
 import { ACCOUNTS, MOCK_URL } from '../test-env';
 import Signer, { Provider } from '../../src/Signer';
 import { TestProvider } from '../TestProvider';
-import { MASTER_ACCOUNT_SEED } from '@waves/node-state/dist/constants';
 
 
 let waves: Signer;
-let provider: TestProvider = new TestProvider(MASTER_ACCOUNT_SEED);
+let provider: TestProvider;
 
 
 beforeEach(() => {

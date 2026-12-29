@@ -30,8 +30,6 @@ import {
 import { TRANSACTION_TYPE, TransactionType } from '@waves/ts-types';
 import { SignerOptions } from '.';
 
-type TLong = string | number;
-
 const shouldValidate: (value: any) => boolean =
     pipe(equals(undefined), not);
 
@@ -101,7 +99,7 @@ export const transferArgsScheme = {
     recipient: isRecipient,
     assetId: validateOptional(isAssetId),
     feeAssetId: validateOptional(isAssetId),
-    attachment: validateOptional(isAttachment),
+    attachment: validateOptional(validatePipe(isAttachment)),
 };
 export const transferArgsValidator = validator(transferArgsScheme, 'transfer');
 
@@ -143,7 +141,7 @@ export const cancelLeaseArgsValidator = validator(
 export const aliasArgsScheme = {
     ...getCommonValidators(TRANSACTION_TYPE.ALIAS),
     alias: (value: unknown) =>
-        typeof value === 'string' ? isValidAliasName(value) : false,
+        typeof value === 'string' ? !!isValidAliasName(value) : false,
 };
 export const aliasArgsValidator = validator(aliasArgsScheme, 'alias');
 
@@ -151,18 +149,18 @@ export const massTransferArgsScheme = {
     ...getCommonValidators(TRANSACTION_TYPE.MASS_TRANSFER),
     transfers: validatePipe(
         isArray,
-        pipe(prop<string, number>('length'), lte(0)),
+        pipe(prop('length'), lte(0)),
         (data: Array<unknown>) =>
             data.every(
                 validatePipe(
                     isRequired(true),
-                    pipe(prop<string, string>('recipient'), isRecipient),
-                    pipe(prop<string, TLong>('amount'), isNumberLike)
+                    pipe(prop('recipient'), isRecipient),
+                    pipe(prop('amount'), isNumberLike)
                 )
             )
     ),
     assetId: validateOptional(isAssetId),
-    attachment: validateOptional(isAttachment),
+    attachment: validateOptional(validatePipe(isAttachment)),
 };
 export const massTransferArgsValidator = validator(
     massTransferArgsScheme,
@@ -228,17 +226,16 @@ export const invokeArgsScheme = {
     dApp: isRecipient,
     call: validateOptional(
         validatePipe(
-            pipe(prop<string, string>('function'), isString),
-            pipe(prop<string, any>('function'), prop('length'), lte(0)),
-            pipe(prop<string, any>('args'), isArray)
+            pipe(prop('function'), isString),
+            pipe(prop('args'), isArray)
         )
     ),
     payment: validateOptional(
         validatePipe(isArray, (data: Array<unknown>) =>
             data.every(
                 validatePipe(
-                    pipe(prop<string, TLong>('amount'), isNumberLike),
-                    pipe(prop<string, string | null>('assetId'), isAssetId)
+                    pipe(prop('amount'), isNumberLike),
+                    pipe(prop('assetId'), isAssetId)
                 )
             )
         )
@@ -306,7 +303,7 @@ export const validateProviderInterface = (provider: object) => {
     const invalidProperties: string[] = [];
 
     for (const [fieldName, validator] of Object.entries(scheme)) {
-        if (!validator(provider[fieldName])) {
+        if (!validator(Reflect.get(provider, fieldName))) {
             invalidProperties.push(fieldName);
         }
     }

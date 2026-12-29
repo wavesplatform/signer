@@ -1,5 +1,5 @@
 const path = require('path');
-const merge = require('webpack-merge'); // делает deep merge конфигов
+const { merge } = require('webpack-merge'); // делает deep merge конфигов
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 const { EnvironmentPlugin } = require('webpack');
@@ -40,7 +40,7 @@ const commonConfig = (mode) => merge([{
     },
     plugins: [
         new ForkTsCheckerWebpackPlugin({
-            tsconfig: path.join(PATHS.root, 'tsconfig.build.json')
+            typescript: { configFile: path.join(PATHS.root, 'tsconfig.build.json') }
         }),
         new EnvironmentPlugin(['NODE_ENV'])
     ],
@@ -61,7 +61,7 @@ module.exports = (env = {}) => {
     const mode = NODE_ENV
 
     const pluginsConfig = {
-        ba: env.ba // pass --env.ba to enable bundle analyzer
+        ba: env.ba // pass --env ba to enable bundle analyzer
     }
 
     if (mode === 'production') {
